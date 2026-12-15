@@ -362,3 +362,7 @@ address a{text-transform:none;letter-spacing:.02em}
   .news td:nth-child(2),.news td:last-child{display:inline;font-size:17px}
   .news td:nth-child(2)::after{content:"\00a0\00b7\00a0"}
 }
+/* live menu prices (servepoint-live.js) */
+.dishes li.lp{display:flex;align-items:baseline;gap:12px}
+.dishes .lp .nm{flex:1 1 auto;min-width:0}
+.dishes .lp .dp{flex:none;font-family:var(--cond);font-weight:600;letter-spacing:.04em;color:var(--mute)}
