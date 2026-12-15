@@ -347,3 +347,18 @@ address a{text-transform:none;letter-spacing:.02em}
 /* off-site arrow: drawn, because phones show the text arrow as an emoji */
 .ext{display:inline-block;width:.62em;height:.62em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;vertical-align:baseline}
 @media (max-width:480px){.mbar .mo .ext{width:18px;height:18px}}
+
+/* News page: article | outlet | date */
+.news td:first-child{max-width:none}
+.news td:first-child a{text-decoration:none}
+.news td:first-child a:hover{color:var(--neon)}
+.news td:nth-child(2){color:var(--mute);white-space:nowrap}
+.news td:last-child{font-family:var(--cond);font-weight:600;font-size:19px;letter-spacing:.04em;line-height:1.35;color:var(--mute)}
+@media (max-width:700px){
+  .news thead{display:none}
+  .news tr{display:block;padding:16px 0 14px;border-bottom:1px solid var(--line)}
+  .news td{display:block;border:0;padding:0;text-align:left}
+  .news td:first-child{margin-bottom:6px}
+  .news td:nth-child(2),.news td:last-child{display:inline;font-size:17px}
+  .news td:nth-child(2)::after{content:"\00a0\00b7\00a0"}
+}
