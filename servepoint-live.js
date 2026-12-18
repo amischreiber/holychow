@@ -1,10 +1,13 @@
-// Live hours, open/closed status, special hours and menu from ServePoint's public website content API.
+// Live hours, open/closed status, special hours, menu and catering pan (Tray) prices from ServePoint's public APIs.
 // Progressive enhancement: the static HTML stays as the fallback and is replaced only after a good answer.
 // No cookies, no keys, no tracking. Every API string is written with textContent, never as HTML.
 (function () {
   'use strict';
   var API = 'https://api.servepoint.me/api/v1/public/sites/holy-chow?days=14';
+  // Public online-ordering menu items with their sizes (the catering pan price is the "Tray" size).
+  var ITEMS_API = 'https://api.servepoint.me/api/v1/public/menu/items?slug=holy-chow';
   var CACHE_KEY = 'hc-sp-live-v1';
+  var TRAY_CACHE_KEY = 'hc-sp-trays-v1';
   var CACHE_MS = 5 * 60 * 1000;
   var TIMEOUT_MS = 5000;
   var NOTICE_DAYS = 14;
@@ -78,31 +81,33 @@
     };
   }
 
-  function readCache() {
+  function readCache(key) {
     try {
-      var c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+      var c = JSON.parse(sessionStorage.getItem(key) || 'null');
       if (c && c.d && Date.now() - c.t < CACHE_MS) return c;
     } catch (e) { /* private mode or bad JSON: fetch instead */ }
     return null;
   }
 
-  function load(force) {
-    var cached = !force && readCache();
+  // GET a public ServePoint answer, keep only what trimFn returns, cache it for five minutes.
+  function fetchTrimmed(url, key, trimFn, force) {
+    var cached = !force && readCache(key);
     if (cached) return Promise.resolve(cached);
     if (typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, TIMEOUT_MS);
-    return fetch(API, { signal: ctl ? ctl.signal : undefined, credentials: 'omit', headers: { Accept: 'application/json' } })
+    return fetch(url, { signal: ctl ? ctl.signal : undefined, credentials: 'omit', headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) {
         clearTimeout(timer);
-        var d = j && j.success === true ? trim(j.data) : null;
+        var d = j && j.success === true ? trimFn(j.data) : null;
         if (!d) throw new Error('unexpected response');
         var c = { t: Date.now(), d: d };
-        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) { /* storage full or blocked */ }
+        try { sessionStorage.setItem(key, JSON.stringify(c)); } catch (e) { /* storage full or blocked */ }
         return c;
       }, function (e) { clearTimeout(timer); throw e; });
   }
+  function load(force) { return fetchTrimmed(API, CACHE_KEY, trim, force); }
 
   // ---- hours ----
   function runs(hours) {
@@ -250,6 +255,53 @@
     menuDone = true;
   }
 
+  // ---- catering pan prices (ServePoint "Tray" sizes) ----
+  // A pan on this site is a Tray size in ServePoint. Each price element names its items with
+  // data-sp-tray="<Menu Group>[: <word in item name>]; ...", for example
+  // data-sp-tray="Chicken; House Specials: Chicken" = every item in the Chicken Menu Group plus the
+  // House Specials items whose name has the word "Chicken". The element shows one price when all the
+  // matching tray prices are equal, otherwise "$min – $max". No match: the static price stays.
+  function trimTrays(items) {
+    if (!Array.isArray(items)) return null;
+    var out = [];
+    items.forEach(function (it) {
+      var sizes = it && Array.isArray(it.sizes) ? it.sizes : [];
+      var trays = sizes.filter(function (z) { return z && /\btray\b/i.test(str(z.sizeName)) && typeof z.price === 'number' && isFinite(z.price) && z.price > 0; });
+      // Prefer a "Full Tray" when an item has more than one tray size.
+      var tray = trays.filter(function (z) { return /\bfull\s+tray\b/i.test(z.sizeName); })[0] || trays[0];
+      var group = it && it.menuGroup ? str(it.menuGroup.name) : '';
+      if (tray && group && str(it.name)) out.push({ g: group, n: str(it.name), p: tray.price });
+    });
+    return out;
+  }
+  function norm(v) { return str(v).toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function wordIn(name, word) {
+    var w = norm(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(^|[^a-z])' + w + '($|[^a-z])').test(norm(name));
+  }
+  function trayPrices(trays, spec) {
+    var prices = [];
+    spec.split(';').forEach(function (part) {
+      var i = part.indexOf(':');
+      var group = norm(i < 0 ? part : part.slice(0, i)), word = i < 0 ? '' : part.slice(i + 1).trim();
+      if (!group) return;
+      trays.forEach(function (t) {
+        if (norm(t.g) === group && (!word || wordIn(t.n, word))) prices.push(t.p);
+      });
+    });
+    return prices;
+  }
+  function money(n) { return '$' + (Math.round(n * 100) % 100 === 0 ? String(Math.round(n)) : n.toFixed(2)); }
+  function renderTrays(trays) {
+    document.querySelectorAll('[data-sp-tray]').forEach(function (el) {
+      var p = trayPrices(trays, el.getAttribute('data-sp-tray') || '');
+      if (!p.length) return; // nothing matched: keep the static price
+      var lo = Math.min.apply(null, p), hi = Math.max.apply(null, p);
+      el.textContent = lo === hi ? money(lo) : money(lo) + ' – ' + money(hi);
+      el.setAttribute('data-sp-live', '');
+    });
+  }
+
   function apply(c) {
     current = c;
     var d = c.d;
@@ -270,4 +322,10 @@
   }
 
   load(false).then(function (c) { apply(c); setInterval(tick, 60000); }, function () { /* keep the static page */ });
+
+  // Only pages with pan prices ask for the menu items with their sizes.
+  if (document.querySelector('[data-sp-tray]')) {
+    fetchTrimmed(ITEMS_API, TRAY_CACHE_KEY, trimTrays, false)
+      .then(function (c) { renderTrays(c.d); }, function () { /* keep the static prices */ });
+  }
 })();
