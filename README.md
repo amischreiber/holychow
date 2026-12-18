@@ -4,14 +4,14 @@ Static multi-page website for **Holy Chow**.
 
 ## Structure
 
-Top-level pages and assets are organized into folders:
+The live site is the redesign (formerly `v3/`), served from the repository root:
 
-- `index.html` – home page
-- `Menu/`, `Catering/`, `Delivery/`, `Contact/`, `FAQ/`, `Gallery/`, `News/` – section pages (each contains an `index.html`)
-- `Content/` – site CSS (e.g. `Content/css.css`)
-- `Scripts/` – site JavaScript (e.g. `Scripts/utils.js`)
-- `bundles/` – vendor bundles (Bootstrap/jQuery/Modernizr)
-- `Images/` – site images
+- `index.html` – home page; other pages are flat files at the root: `menu.html`, `catering.html`, `delivery.html`, `gallery.html`, `about.html`, `news.html`, `faq.html`, `visit.html`, `PrivacyPolicy.html`, `TermsOfService.html`
+- `styles.css` – the one stylesheet (bump the `?v=` query in every page when it changes)
+- `script.js`, `swing.js`, `testimonials.js`, `photos.js`, `gallery.js` – page scripts
+- `servepoint-live.js` – fills in live hours, special hours and menu from ServePoint's public API; the static HTML is the fallback
+- `images/` – site images; `holy-chow-menu.pdf` – printable menu
+- `holy_chow_old/` – backup of the previous site, kept as it was (not maintained; tag `backup/old-root-2026-12-18` has it at its original paths)
 
 ## Run locally
 
