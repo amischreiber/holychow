@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1799000000">
+<link rel="stylesheet" href="styles.css?v=1799000001">
 </head>
 <body class="">
 <!-- Google Tag Manager (noscript) -->
@@ -48,12 +48,14 @@
 <main id="main">
 <header class="wrap pagehead"><h1>Catering</h1><p class="sub">Each pan holds about 8 regular entrées and catering prices are 10% off the regular menu. Includes white rice, sauces, chow mein noodles, fortune cookies, and chopsticks. Wire racks and Sterno burners on request.</p></header><div class="wrap strip"><figure><img src="images/menu/mongolian-beef.jpg" alt="Mongolian Beef" width="900" height="506"></figure><figure><img src="images/menu/mango-chicken.jpg" alt="Mango Chicken" width="900" height="506"></figure><figure><img src="images/menu/orange-chicken.jpg" alt="Orange Chicken" width="900" height="506"></figure></div>
 <div class="wrap">
+<!-- Pan prices come live from ServePoint (servepoint-live.js): each data-sp-tray names the Menu Groups,
+     optionally "Group: word in item name", whose "Tray" size prices make the price or range. The numbers here are the fallback. -->
 <ul class="pans">
-<li><h2>Chicken</h2><p class="price">$120 <small>/ pan</small></p><p class="pd">Kung Pao, General Chow, Sesame, Orange, Mango, Holy Chow Mix and 20 more.</p></li>
-<li><h2>Beef</h2><p class="price">$130 <small>/ pan</small></p><p class="pd">Beef with Broccoli, Hunan, Kung Pao, Mongolian, Orange and 13 more.</p></li>
-<li><h2>Noodles</h2><p class="price">$90 &ndash; $110 <small>/ pan</small></p><p class="pd">Lo Mein or Mei Fun: vegetable $90, chicken $100, beef $110.</p></li>
-<li><h2>Fried rice</h2><p class="price">$60 &ndash; $80 <small>/ pan</small></p><p class="pd">Vegetable $60, chicken $70, beef $80.</p></li>
-<li><h2>Vegetarian</h2><p class="price">$90 &ndash; $100 <small>/ pan</small></p><p class="pd">General Chow Tofu, Tofu &amp; Spinach, Broccoli in Garlic Sauce, Sergeant Tofu and more.</p></li>
+<li><h2>Chicken</h2><p class="price"><span data-sp-tray="Chicken; House Specials: Chicken">$120</span> <small>/ pan</small></p><p class="pd">Kung Pao, General Chow, Sesame, Orange, Mango, Holy Chow Mix and 20 more.</p></li>
+<li><h2>Beef</h2><p class="price"><span data-sp-tray="Beef; House Specials: Beef">$130</span> <small>/ pan</small></p><p class="pd">Beef with Broccoli, Hunan, Kung Pao, Mongolian, Orange and 13 more.</p></li>
+<li><h2>Noodles</h2><p class="price"><span data-sp-tray="Noodles">$90 &ndash; $110</span> <small>/ pan</small></p><p class="pd">Lo Mein or Mei Fun: vegetable <span data-sp-tray="Noodles: Vegetable">$90</span>, chicken <span data-sp-tray="Noodles: Chicken">$100</span>, beef <span data-sp-tray="Noodles: Beef">$110</span>.</p></li>
+<li><h2>Fried rice</h2><p class="price"><span data-sp-tray="Fried Rice and More">$60 &ndash; $80</span> <small>/ pan</small></p><p class="pd">Vegetable <span data-sp-tray="Fried Rice and More: Vegetable">$60</span>, chicken <span data-sp-tray="Fried Rice and More: Chicken">$70</span>, beef <span data-sp-tray="Fried Rice and More: Beef">$80</span>.</p></li>
+<li><h2>Vegetarian</h2><p class="price"><span data-sp-tray="Vegetarian">$90 &ndash; $100</span> <small>/ pan</small></p><p class="pd">General Chow Tofu, Tofu &amp; Spinach, Broccoli in Garlic Sauce, Sergeant Tofu and more.</p></li>
 </ul>
 <p class="cta-row"><a class="btn" href="tel:+13016495466">Call to book catering</a></p>
 </div>
@@ -79,6 +81,6 @@
   </div>
 </footer>
 <script src="script.js?v=1799000000"></script>
-<script src="servepoint-live.js?v=1799000000" defer></script>
+<script src="servepoint-live.js?v=1799000001" defer></script>
 </body>
 </html>
