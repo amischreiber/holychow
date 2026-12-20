@@ -6,8 +6,12 @@
   var API = 'https://api.servepoint.me/api/v1/public/sites/holy-chow?days=14';
   // Public online-ordering menu items with their sizes (the catering pan price is the "Tray" size).
   var ITEMS_API = 'https://api.servepoint.me/api/v1/public/menu/items?slug=holy-chow';
+  // Where Order Online goes, chosen in ServePoint (Online Ordering > Configuration > Website Ordering Link).
+  var ORDER_LINK_API = 'https://api.servepoint.me/api/v1/public/sites/holy-chow/ordering-link';
+  var ORDER_BASE = 'https://order.servepoint.me/holy-chow';
   var CACHE_KEY = 'hc-sp-live-v1';
   var TRAY_CACHE_KEY = 'hc-sp-trays-v1';
+  var ORDER_CACHE_KEY = 'hc-sp-order-v1';
   var CACHE_MS = 5 * 60 * 1000;
   var TIMEOUT_MS = 5000;
   var NOTICE_DAYS = 14;
@@ -17,6 +21,7 @@
   var root = document.documentElement;
   var current = null; // { t: fetchedAt, d: trimmed data }
   var menuDone = false;
+  var orderLink = null; // { source: 'SERVEPOINT' | 'EXTERNAL', url }
 
   function str(v) { return typeof v === 'string' ? v : ''; }
   function isTime(v) { return typeof v === 'string' && /^\d{2}:\d{2}$/.test(v); }
@@ -219,7 +224,7 @@
     var first = box.querySelector('section.msec');
     var link = first && first.querySelector('a.group-link');
     if (!link) return;
-    var base = link.getAttribute('href').replace(/&group=[^&]*/, '');
+    var base = (link.getAttribute('data-sp-href') || link.getAttribute('href')).replace(/&group=[^&]*/, '');
     var want = (base.match(/[?&]menu=([^&]+)/) || [])[1] || '';
     var menu = d.menus.filter(function (m) { return slugify(m.name) === want; })[0] || d.menus[0];
     if (!menu || !menu.groups.length) return;
@@ -302,6 +307,26 @@
     });
   }
 
+  // ---- order links ----
+  function trimOrderLink(d) {
+    if (!d || (d.source !== 'SERVEPOINT' && d.source !== 'EXTERNAL')) return null;
+    var url = str(d.url);
+    if (url && !/^https:\/\/[^\s"'<>]+$/.test(url)) return null;
+    return { source: d.source, url: url || null };
+  }
+  // EXTERNAL: every ServePoint order link (menu group deep links too) goes to the chosen page.
+  // SERVEPOINT: the static links stay as written, so the menu group deep links keep working.
+  function renderOrderLinks() {
+    if (!orderLink) return;
+    var links = document.querySelectorAll('a[href^="' + ORDER_BASE + '"], a[data-sp-href]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      if (!a.hasAttribute('data-sp-href')) a.setAttribute('data-sp-href', a.getAttribute('href'));
+      var external = orderLink.source === 'EXTERNAL' && orderLink.url;
+      a.setAttribute('href', external ? orderLink.url : a.getAttribute('data-sp-href'));
+    }
+  }
+
   function apply(c) {
     current = c;
     var d = c.d;
@@ -309,6 +334,7 @@
     renderStatus(d);
     renderPhone(d);
     renderMenu(d);
+    renderOrderLinks();
   }
 
   // Each minute: refetch once the cached answer is older than five minutes or a listed opening/closing has passed.
@@ -322,6 +348,9 @@
   }
 
   load(false).then(function (c) { apply(c); setInterval(tick, 60000); }, function () { /* keep the static page */ });
+
+  fetchTrimmed(ORDER_LINK_API, ORDER_CACHE_KEY, trimOrderLink, false)
+    .then(function (c) { orderLink = c.d; renderOrderLinks(); }, function () { /* keep the static links */ });
 
   // Only pages with pan prices ask for the menu items with their sizes.
   if (document.querySelector('[data-sp-tray]')) {
