@@ -8,7 +8,7 @@
   var ITEMS_API = 'https://api.servepoint.me/api/v1/public/menu/items?slug=holy-chow';
   // Where Order Online goes, chosen in ServePoint (Online Ordering > Configuration > Website Ordering Link).
   var ORDER_LINK_API = 'https://api.servepoint.me/api/v1/public/sites/holy-chow/ordering-link';
-  var ORDER_BASE = 'https://order.servepoint.me/holy-chow';
+  var ORDER_BASE = 'https://order.servepoint.me/holy-chow/menu'; // menu links only: the catering inquiry link never switches
   var CACHE_KEY = 'hc-sp-live-v1';
   var TRAY_CACHE_KEY = 'hc-sp-trays-v1';
   var ORDER_CACHE_KEY = 'hc-sp-order-v1';
